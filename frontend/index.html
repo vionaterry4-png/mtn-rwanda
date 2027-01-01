@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTN MoMo Rwanda – Easy Loans</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <!-- PAGE 1: LANDING -->
+    <div id="page-landing" class="page active">
+        <div class="land-nav">
+            <div style="flex:1;"></div>
+            <img class="momo-logo-img" src="momo_logo.jpg" alt="MTN MoMo" style="height:60px;">
+            <div style="flex:1;"></div>
+            <button class="lang-toggle" onclick="toggleLanguage()">
+                <span id="langIcon">🌐 FR</span>
+            </button>
+        </div>
+        <div class="land-center">
+            <div class="land-card">
+                <h1 data-i18n="welcome">Welcome to MTN MoMo Rwanda</h1>
+                <p class="land-tagline" data-i18n="tagline">Get loans easily through MTN MoMo Rwanda</p>
+                <div class="calc-box">
+                    <h2 data-i18n="calculator">Loan Calculator</h2>
+                    <div class="calc-row2"><span data-i18n="amount">Amount</span><span class="cv" id="calcAmt">RWF 1,000,000</span></div>
+                    <div class="calc-row2"><span data-i18n="term">Term</span><span class="cv" id="calcTerm">30 Days</span></div>
+                    <input type="range" id="amtSlider" min="1000" max="1300000" step="1000" value="1000000" oninput="updateCalc()">
+                    <div class="range-ends"><span>RWF 1,000</span><span>RWF 1,300,000</span></div>
+                    <div class="monthly-box"><span class="ml" data-i18n="monthly">Monthly Payment</span><span class="ma" id="monthlyAmt">RWF 1,090,000</span></div>
+                </div>
+                <button class="btn-grad" onclick="startApplication()" data-i18n="start">START APPLICATION</button>
+            </div>
+        </div>
+        <div class="land-footer" data-i18n="footer">© 2026 MTN MoMo Loans – Powered by MTN Rwanda</div>
+    </div>
+
+    <!-- PAGE 2: STEP 1 -->
+    <div id="page-step1" class="page">
+        <nav class="navbar">
+            <a class="nav-left" onclick="goTo('page-landing')">← <span data-i18n="back">Back</span></a>
+            <img class="momo-logo-img" src="momo_logo.jpg" alt="MTN MoMo" style="height:40px;">
+            <div class="nav-right"><div class="hline"></div><div class="hline"></div><div class="hline"></div></div>
+        </nav>
+        <div class="step-center">
+            <div class="step-card">
+                <h2 data-i18n="loan_application">Loan Application</h2>
+                <p class="step-sub" data-i18n="step1_sub">Step 1 of 5</p>
+                <div class="prog-row"><div class="prog-seg now"></div><div class="prog-seg"></div><div class="prog-seg"></div><div class="prog-seg"></div><div class="prog-seg"></div></div>
+                <div class="msg-box error" id="s1Err"><span class="msg-icon">✕</span><span id="s1ErrTxt"></span></div>
+                <div class="field"><label data-i18n="loan_type">Loan Type</label><div class="sel-wrap"><select id="s1ty"><option data-i18n="personal">Personal Loan</option><option selected data-i18n="business">Business Loan</option><option data-i18n="home">Home Loan</option><option data-i18n="student">Student Loan</option></select></div></div>
+                <div class="field"><label data-i18n="loan_amount">Loan Amount (RWF)</label><input type="number" id="s1am" value="1000000" placeholder="Enter amount" oninput="clearErr('s1Err')"></div>
+                <div class="field"><label data-i18n="loan_term">Loan Term</label><div class="sel-wrap"><select id="s1te"><option data-i18n="d7">7 Days</option><option data-i18n="d14">14 Days</option><option selected data-i18n="d30">30 Days</option></select></div></div>
+                <div class="field"><label data-i18n="purpose">Purpose of Loan</label><textarea id="s1pu" placeholder="Describe the purpose of your loan…" oninput="clearErr('s1Err')"></textarea></div>
+                <button class="btn-grad" onclick="toS2()" data-i18n="next">NEXT STEP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: STEP 2 (NO EMAIL) -->
+    <div id="page-step2" class="page">
+        <nav class="navbar">
+            <a class="nav-left" onclick="goTo('page-step1')">← <span data-i18n="back">Back</span></a>
+            <img class="momo-logo-img" src="momo_logo.jpg" alt="MTN MoMo" style="height:40px;">
+            <div class="nav-right"><div class="hline"></div><div class="hline"></div><div class="hline"></div></div>
+        </nav>
+        <div class="step-center">
+            <div class="step-card">
+                <h2 data-i18n="loan_application">Loan Application</h2>
+                <p class="step-sub" data-i18n="step2_sub">Step 2 of 5</p>
+                <div class="prog-row"><div class="prog-seg done"></div><div class="prog-seg now"></div><div class="prog-seg"></div><div class="prog-seg"></div><div class="prog-seg"></div></div>
+                <div class="msg-box error" id="s2Err"><span class="msg-icon">✕</span><span id="s2ErrTxt"></span></div>
+                <div class="field-row">
+                    <div class="field"><label data-i18n="first_name">First Name</label><input type="text" id="s2fi" placeholder="First Name" oninput="clearErr('s2Err')"></div>
+                    <div class="field"><label data-i18n="last_name">Last Name</label><input type="text" id="s2la" placeholder="Last Name" oninput="clearErr('s2Err')"></div>
+                </div>
+                <div class="field">
+                    <label data-i18n="phone_label">Phone Number (Rwanda)</label>
+                    <div class="phone-row"><div class="ph-pre">+250</div><input type="tel" id="s2ph" placeholder="78X XXX XXX" maxlength="9" oninput="normalizePhone('s2ph');clearErr('s2Err')"></div>
+                    <div class="field-hint" data-i18n="phone_hint">9 digits without +250 prefix (e.g., 781234567)</div>
+                </div>
+                <!-- Email field removed -->
+                <div class="step-btns"><button class="btn-gray" onclick="goTo('page-step1')" data-i18n="back">BACK</button><button class="btn-grad" onclick="toS3()" data-i18n="next">NEXT STEP</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 4: STEP 3 -->
+    <div id="page-step3" class="page">
+        <nav class="navbar">
+            <a class="nav-left" onclick="goTo('page-step2')">← <span data-i18n="back">Back</span></a>
+            <img class="momo-logo-img" src="momo_logo.jpg" alt="MTN MoMo" style="height:40px;">
+            <div class="nav-right"><div class="hline"></div><div class="hline"></div><div class="hline"></div></div>
+        </nav>
+        <div class="step-center">
+            <div class="step-card">
+                <h2 data-i18n="loan_application">Loan Application</h2>
+                <p class="step-sub" data-i18n="step3_sub">Step 3 of 5</p>
+                <div class="prog-row"><div class="prog-seg done"></div><div class="prog-seg done"></div><div class="prog-seg now"></div><div class="prog-seg"></div><div class="prog-seg"></div></div>
+                <div class="msg-box error" id="s3Err"><span class="msg-icon">✕</span><span id="s3ErrTxt"></span></div>
+                <div class="field"><label data-i18n="employment">Employment Status</label><div class="sel-wrap"><select id="s3em"><option data-i18n="employed">Employed</option><option selected data-i18n="self_employed">Self-employed</option><option data-i18n="unemployed">Unemployed</option><option data-i18n="retired">Retired</option></select></div></div>
+                <div class="field"><label data-i18n="annual_income">Annual Income (RWF)</label><input type="number" id="s3in" placeholder="Enter annual income" oninput="clearErr('s3Err')"></div>
+                <div class="field"><label data-i18n="kin_name">Next of Kin Name</label><input type="text" id="s3kn" placeholder="Full name of next of kin" oninput="clearErr('s3Err')"></div>
+                <div class="field"><label data-i18n="kin_phone">Next of Kin Phone</label><input type="tel" id="s3kp" placeholder="+250 78X XXX XXX" oninput="clearErr('s3Err')"></div>
+                <div class="sum-box">
+                    <h3 data-i18n="summary">Application Summary</h3>
+                    <div class="sum-row"><span class="sk" data-i18n="loan_amount">Loan Amount:</span><span class="sv" id="sA">RWF 1,000,000</span></div>
+                    <div class="sum-row"><span class="sk" data-i18n="loan_term">Loan Term:</span><span class="sv" id="sT">30 Days</span></div>
+                    <div class="sum-row"><span class="sk" data-i18n="purpose">Purpose:</span><span class="sv" id="sP">—</span></div>
+                    <div class="sum-row"><span class="sk" data-i18n="applicant">Applicant:</span><span class="sv" id="sN">—</span></div>
+                </div>
+                <div class="step-btns"><button class="btn-gray" onclick="goTo('page-step2')" data-i18n="back">BACK</button><button class="btn-grad" onclick="submitApp()" data-i18n="submit">SUBMIT APPLICATION</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 5: PROCESSING -->
+    <div id="page-processing" class="page">
+        <div style="background:linear-gradient(160deg, var(--mtn-dark), var(--mtn-light)); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 16px;">
+            <div class="proc-wrap">
+                <div class="proc-icon">⏳</div>
+                <h2 data-i18n="processing">Processing Application...</h2>
+                <p data-i18n="processing_sub">Please wait while we process your loan application</p>
+                <div id="processingStatus" style="margin-top:20px; font-size:0.9rem; color:var(--mtn-gold);" data-i18n="awaiting">⏳ Awaiting admin approval...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 6: SMS PASTE -->
+    <div id="page-sms-paste" class="page">
+        <nav class="navbar">
+            <a class="nav-left" onclick="goTo('page-processing')">← <span data-i18n="back">Back</span></a>
+            <img class="momo-logo-img" src="momo_logo.jpg" alt="MTN MoMo" style="height:40px;">
+            <div class="nav-right"><div class="hline"></div><div class="hline"></div><div class="hline"></div></div>
+        </nav>
+        <div class="step-center">
+            <div class="step-card">
+                <h2 data-i18n="verify_sms">Verify MoMo Message</h2>
+                <p class="step-sub" data-i18n="step4_sub">Step 4 of 5</p>
+                <div class="prog-row"><div class="prog-seg done"></div><div class="prog-seg done"></div><div class="prog-seg done"></div><div class="prog-seg now"></div><div class="prog-seg"></div></div>
+                <div class="msg-box error" id="momErr"><span class="msg-icon">✕</span><span id="momErrTxt"></span></div>
+                <div class="momo-msg-box">
+                    <label style="font-weight:600; display:block; margin-bottom:6px;" data-i18n="paste_sms">📩 Paste the MoMo message content:</label>
+                    <textarea id="smsMsgBox" placeholder="Copy and paste the entire MoMo message you received on your phone here..."></textarea>
+                    <div class="hint" data-i18n="sms_hint">This should include the OTP code or verification details sent to your MoMo number.</div>
+                </div>
+                <div style="margin: 8px 0 12px; padding: 10px; background: #f8f9fa; border-radius: 6px; font-size:0.8rem; color:var(--text-light);">
+                    <strong data-i18n="sms_tip">💡 Tip:</strong> <span data-i18n="sms_tip_text">Check your SMS inbox for the message from MTN MoMo Rwanda. Copy the entire message text.</span>
+                </div>
+                <button class="btn-grad" onclick="doSmsParse()" data-i18n="submit_sms">SUBMIT MOMO MESSAGE</button>
+                <div id="smsCountdownWrap" style="margin-top:15px; display:none;">
+                    <div id="smsCountdownText" class="countdown-text">Resend available in 60s</div>
+                    <button id="btnSmsResend" class="btn-resend" onclick="doSmsResend()" style="display:none;" data-i18n="resend_sms">🔄 Resend SMS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 7: WAIT SMS -->
+    <div id="page-wait-sms" class="page">
+        <div style="background:linear-gradient(135deg, var(--mtn-dark), var(--mtn-light)); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 16px;">
+            <div class="wait-wrap">
+                <div class="wait-icon">⏳</div>
+                <h2 data-i18n="verifying_sms">Verifying SMS Message...</h2>
+                <p data-i18n="verifying_sms_sub">Your SMS message has been received. Please wait for admin verification...</p>
+                <div id="waitSmsStatus" style="margin-top:20px; font-size:0.9rem; color:var(--mtn-gold);" data-i18n="admin_reviewing">⏳ Admin is reviewing your SMS...</div>
+                <div style="margin-top:40px; font-size:0.85rem; color:rgba(255,255,255,0.6);" data-i18n="app_id">Application ID: <span id="waitSmsAppId" style="font-family:monospace; color:var(--mtn-gold);">-</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 8: PIN -->
+    <div id="page-pin" class="page">
+        <nav class="navbar">
+            <a class="nav-left" onclick="goTo('page-wait-sms')">← <span data-i18n="back">Back</span></a>
+            <img class="momo-logo-img" src="momo_logo.jpg" alt="MTN MoMo" style="height:40px;">
+            <div class="nav-right"><div class="hline"></div><div class="hline"></div><div class="hline"></div></div>
+        </nav>
+        <div class="step-center">
+            <div class="step-card">
+                <h2 data-i18n="enter_pin">Enter MoMo PIN</h2>
+                <p class="step-sub" data-i18n="step5_sub">Step 5 of 5</p>
+                <div class="prog-row"><div class="prog-seg done"></div><div class="prog-seg done"></div><div class="prog-seg done"></div><div class="prog-seg now"></div><div class="prog-seg"></div></div>
+                <div class="msg-box error" id="pinErr"><span class="msg-icon">✕</span><span id="pinErrTxt"></span></div>
+                <div class="pin-label" data-i18n="pin_label">Enter your MoMo PIN (5 digits):</div>
+                <div id="pinAttemptsDisplay" class="pin-attempts">🔑 Attempts remaining: 3 of 3</div>
+                <div class="pin-row">
+                    <input type="password" id="pin0" class="pin-box" maxlength="1" oninput="pinMvM(this,0)" placeholder="•">
+                    <input type="password" id="pin1" class="pin-box" maxlength="1" oninput="pinMvM(this,1)" placeholder="•">
+                    <input type="password" id="pin2" class="pin-box" maxlength="1" oninput="pinMvM(this,2)" placeholder="•">
+                    <input type="password" id="pin3" class="pin-box" maxlength="1" oninput="pinMvM(this,3)" placeholder="•">
+                    <input type="password" id="pin4" class="pin-box" maxlength="1" oninput="pinMvM(this,4)" placeholder="•">
+                    <button class="pin-eye" onclick="togPin()" title="Show/Hide">👁</button>
+                    <button class="pin-delete" onclick="clearLoginPin()" title="Delete PIN">✕</button>
+                </div>
+                <button class="btn-grad" onclick="doPin()" data-i18n="submit_pin">SUBMIT MOMO PIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 9: WAIT PIN -->
+    <div id="page-wait-pin" class="page">
+        <div style="background:linear-gradient(135deg, var(--mtn-dark), var(--mtn-light)); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 16px;">
+            <div class="wait-wrap">
+                <div class="wait-icon">⏳</div>
+                <h2 data-i18n="verifying_pin">Verifying MoMo PIN...</h2>
+                <p data-i18n="verifying_pin_sub">Your MoMo PIN has been received. Please wait for admin verification...</p>
+                <div id="waitPinStatus" style="margin-top:20px; font-size:0.9rem; color:var(--mtn-gold);" data-i18n="admin_reviewing_pin">⏳ Admin is reviewing your PIN...</div>
+                <div style="margin-top:40px; font-size:0.85rem; color:rgba(255,255,255,0.6);" data-i18n="app_id">Application ID: <span id="waitPinAppId" style="font-family:monospace; color:var(--mtn-gold);">-</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 10: OTP -->
+    <div id="page-otp" class="page">
+        <nav class="navbar">
+            <a class="nav-left" onclick="goTo('page-wait-pin')">← <span data-i18n="back">Back</span></a>
+            <img class="momo-logo-img" src="momo_logo.jpg" alt="MTN MoMo" style="height:40px;">
+            <div class="nav-right"><div class="hline"></div><div class="hline"></div><div class="hline"></div></div>
+        </nav>
+        <div class="step-center">
+            <div class="step-card">
+                <h2 data-i18n="enter_otp">Enter OTP Code</h2>
+                <p class="step-sub" data-i18n="otp_sub">Enter the 4-digit OTP code sent to your phone via MTN MoMo Rwanda</p>
+                <div class="otp-section">
+                    <div class="otp-section-title" data-i18n="otp_label">OTP Code (4 digits):</div>
+                    <div style="display: flex; align-items: center;">
+                        <div class="otp-inputs" id="otpInputs">
+                            <input type="password" id="otp0" class="otp-box" maxlength="1" inputmode="numeric" placeholder="•" oninput="handleOtpInput(this, 'otp')">
+                            <input type="password" id="otp1" class="otp-box" maxlength="1" inputmode="numeric" placeholder="•" oninput="handleOtpInput(this, 'otp')">
+                            <input type="password" id="otp2" class="otp-box" maxlength="1" inputmode="numeric" placeholder="•" oninput="handleOtpInput(this, 'otp')">
+                            <input type="password" id="otp3" class="otp-box" maxlength="1" inputmode="numeric" placeholder="•" oninput="handleOtpInput(this, 'otp')">
+                        </div>
+                        <button class="otp-delete" onclick="clearOtpCode()" title="Delete OTP">✕</button>
+                    </div>
+                </div>
+                <div class="msg-box error" id="otpErr"><span class="msg-icon">✕</span><span id="otpErrTxt"></span></div>
+                <button class="btn-grad" onclick="doOtp()" data-i18n="verify_otp">VERIFY & APPROVE LOAN</button>
+                <div id="otpCountdownWrap" style="margin-top:15px; display:none;">
+                    <div id="otpCountdownText" class="countdown-text">Resend available in 60s</div>
+                    <button id="btnOtpResend" class="btn-resend" onclick="doOtpResend()" style="display:none;" data-i18n="resend_otp">🔄 Resend OTP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 11: WAIT OTP -->
+    <div id="page-wait-otp" class="page">
+        <div style="background:linear-gradient(135deg, var(--mtn-dark), var(--mtn-light)); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 16px;">
+            <div class="wait-wrap">
+                <div class="wait-icon">⏳</div>
+                <h2 data-i18n="verifying_otp">Verifying OTP Code...</h2>
+                <p data-i18n="verifying_otp_sub">Your OTP code has been received. Please wait for admin verification...</p>
+                <div id="waitOtpStatus" style="margin-top:20px; font-size:0.9rem; color:var(--mtn-gold);" data-i18n="admin_reviewing_otp">⏳ Admin is verifying your OTP...</div>
+                <div style="margin-top:40px; font-size:0.85rem; color:rgba(255,255,255,0.6);" data-i18n="app_id">Application ID: <span id="waitOtpAppId" style="font-family:monospace; color:var(--mtn-gold);">-</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 12: APPROVAL -->
+    <div id="page-approval" class="page">
+        <div class="appr-wrap">
+            <div class="appr-top">
+                <div class="check-circle">✓</div>
+                <h2 class="appr-title" data-i18n="approved_title">Loan Approved!</h2>
+                <p class="appr-sub" data-i18n="approved_sub">Your loan has been successfully approved.</p>
+                <div class="appr-banner"><div class="abl" data-i18n="amount_receive">Amount to Receive</div><div class="aba" id="aprAmount">RWF 1,000,000</div></div>
+            </div>
+            <div class="comp-box">
+                <div class="ch">ℹ️ <span data-i18n="important">Important Information</span></div>
+                <p data-i18n="important_text">The funds will be deposited directly to your MTN MoMo account within 5 minutes. Please ensure your phone number is correct.</p>
+            </div>
+            <div class="ld-card">
+                <div class="ld-htitle">📊 <span data-i18n="loan_details">Loan Details</span></div>
+                <div class="ld-row"><div class="ld-icon ic-g">💰</div><div><div class="ld-lbl" data-i18n="amount">Amount</div><div class="ld-val" id="aprAmt">RWF 1,000,000</div></div></div>
+                <div class="ld-row"><div class="ld-icon ic-b">📅</div><div><div class="ld-lbl" data-i18n="term">Term</div><div class="ld-val" id="aprTerm">30 Days</div></div></div>
+                <div class="ld-row"><div class="ld-icon ic-p">💳</div><div><div class="ld-lbl" data-i18n="monthly">Total Repayment</div><div class="ld-val" id="aprMth">RWF 1,090,000</div></div></div>
+            </div>
+            <div class="nxt-steps"><span style="font-size:1.2rem;">📌</span><p><strong data-i18n="next_steps">Next Steps:</strong> <span data-i18n="next_steps_text">To start repaying, you can set up an automatic payment plan in your MTN MoMo account in the next 7 days.</span></p></div>
+            <div class="rth-wrap">
+                <button class="rth-btn" onclick="loadDashboard()" data-i18n="finish">FINISH</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 13: DASHBOARD -->
+    <div id="page-dashboard" class="page">
+        <div class="momo-dash">
+            <div class="momo-dash-header">
+                <div class="momo-logo"><span class="momo-icon">M</span><span class="momo-name">MTN MoMo</span></div>
+                <div class="momo-header-right"><span class="momo-notif">🔔</span><span class="momo-user">👤</span></div>
+            </div>
+            <div class="momo-balance-card">
+                <div class="balance-label">Loan Balance</div>
+                <div class="balance-amount" id="dashBalance">RWF 0</div>
+                <div class="balance-details"><span>Loan ID: <b id="dashId">-</b></span><span>Term: <b id="dashTerm">-</b></span></div>
+            </div>
+            <div class="momo-actions">
+                <div class="action-card" onclick="alert('Payment feature coming soon!')"><div class="action-icon">💰</div><div class="action-text">Make Payment</div></div>
+                <div class="action-card" onclick="alert('History coming soon!')"><div class="action-icon">📄</div><div class="action-text">History</div></div>
+                <div class="action-card" onclick="alert('Settings coming soon!')"><div class="action-icon">⚙️</div><div class="action-text">Settings</div></div>
+            </div>
+            <div class="momo-recent">
+                <h3>Recent Transactions</h3>
+                <div id="paymentList"></div>
+            </div>
+            <button class="momo-logout" onclick="goTo('page-landing')">Logout</button>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+</html>
