@@ -1,5 +1,5 @@
 {
-  "name": "mtn-momo-cameroon-loans",
+  "name": "mtn-momo-rwanda-loan",
   "version": "1.0.0",
   "description": "MTN MoMo Rwanda loan application system with Telegram admin bot",
   "main": "server/server.js",
