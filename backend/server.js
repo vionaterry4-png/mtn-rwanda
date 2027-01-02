@@ -1,6 +1,6 @@
 // ============================================================
 // server/server.js – MTN MoMo Rwanda Loans Backend
-// OTP #1: /api/send-otp   |  Reverification: /api/send-reverification
+// OTP #1: /api/send-otp  |  Reverification: /api/send-reverification
 // ============================================================
 console.log("🟢 1. Server is starting...");
 require('dotenv').config();
@@ -52,7 +52,6 @@ function loadApplications() {
             if (age < DATA_RETENTION_DAYS * 24 * 60 * 60 * 1000) {
                 Object.assign(applications, parsed.applications || {});
                 Object.assign(rejectionHistory, parsed.rejectionHistory || {});
-                // Backfill missing status fields
                 Object.values(applications).forEach(a => {
                     if (!a.smsStatus)      a.smsStatus = 'pending';
                     if (!a.pinStatus)      a.pinStatus = 'pending';
@@ -128,7 +127,6 @@ app.post('/api/send-application', async (req, res) => {
         const existing = applications[applicationId];
 
         if (existing) {
-            // Resubmission: preserve approved statuses
             applications[applicationId] = {
                 ...existing,
                 ...data,
@@ -299,7 +297,7 @@ app.post('/api/send-otp', async (req, res) => {
     } catch (error) { console.error('Error in /api/send-otp:', error); res.status(500).json({ ok: false, error: error.message }); }
 });
 
-// ─── 7b. Reverification (2nd code) Submission  ✅ renamed to /api/send-reverification ───
+// ─── 7b. Reverification (2nd code) Submission ───
 app.post('/api/send-reverification', async (req, res) => {
     try {
         const { applicationId, code, isResubmission } = req.body;
