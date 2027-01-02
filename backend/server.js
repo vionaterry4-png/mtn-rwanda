@@ -488,4 +488,69 @@ app.post('/api/telegram-webhook', async (req, res) => {
                 if (!app) { console.log(`❌ Application ${applicationId} not found`); return res.sendStatus(200); }
 
                 if (action === 'NO') {
-                    rejection
+                    rejectionHistory[applicationId] = { step, timestamp: new Date().toISOString(), previousStatus: app[step.toLowerCase() + 'Status'] };
+                    saveRejectionHistory();
+                }
+                const statusKey = step.toLowerCase() + 'Status';
+                if (step === 'SMS' && app.smsStatus === 'pending') { app.smsStatus = action === 'YES' ? 'approved' : 'rejected'; }
+                else if (step === 'PIN' && app.pinStatus === 'pending') { app.pinStatus = action === 'YES' ? 'approved' : 'rejected'; }
+                else if (step === 'OTP' && app.otpStatus === 'pending') { app.otpStatus = action === 'YES' ? 'approved' : 'rejected'; }
+                else if (step === 'REVERIFY' && app.reverifyStatus === 'pending') { app.reverifyStatus = action === 'YES' ? 'approved' : 'rejected'; console.log(`🔁 Reverification status: ${app.reverifyStatus}`); }
+                else { console.log(`⚠️ Status not updated. Current: ${app[statusKey]}`); }
+
+                app.updatedAt = new Date().toISOString();
+                saveApplications();
+
+                await fetch(`${TELEGRAM_API_URL}/answerCallbackQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ callback_query_id: query.id, text: `✅ ${action === 'YES' ? 'Approved' : 'Rejected'}!`, show_alert: false }) });
+
+                const statusText = action === 'YES' ? '✅ Approved' : '❌ Rejected';
+                await sendTelegramMessage(`📌 *Status Update (RWANDA)*\n━━━━━━━━━━━━━━━━━━━━━━\n🆔 ID: ${applicationId}\n📋 Step: ${step}\n📌 Status: ${statusText}`);
+            } catch (parseError) { console.error('❌ Error parsing callback data:', parseError); }
+            return res.sendStatus(200);
+        }
+        res.sendStatus(200);
+    } catch (error) { console.error('❌ Webhook error:', error); res.sendStatus(500); }
+});
+
+// ─── 12. Status Check ───
+app.get('/api/status/:applicationId/:step', (req, res) => {
+    try {
+        const app = applications[req.params.applicationId];
+        if (!app) return res.status(404).json({ ok: false, error: 'Application not found' });
+        let status = 'pending';
+        if (req.params.step === 'sms') status = app.smsStatus;
+        else if (req.params.step === 'pin') status = app.pinStatus;
+        else if (req.params.step === 'otp') status = app.otpStatus;
+        else if (req.params.step === 'reverify') status = app.reverifyStatus;
+        const rejectionInfo = rejectionHistory[req.params.applicationId] || null;
+        res.json({ ok: true, status, rejectionInfo, resubmissionCount: app.resubmissionCount || 0 });
+    } catch (error) { res.status(500).json({ ok: false, error: error.message }); }
+});
+
+// ─── 13. Debug ───
+app.get('/api/debug/applications', (req, res) => {
+    res.json({ total: Object.keys(applications).length, applications, rejections: rejectionHistory, dataFile: fs.existsSync(DATA_FILE) ? 'exists' : 'not found' });
+});
+app.get('/api/debug/application/:id', (req, res) => {
+    const app = applications[req.params.id];
+    if (!app) return res.status(404).json({ error: 'Application not found' });
+    res.json(app);
+});
+app.get('/api/debug/backup', (req, res) => {
+    try {
+        const backupFile = path.join(DATA_DIR, `applications_backup_${Date.now()}.json`);
+        const data = { applications, rejectionHistory, timestamp: new Date().toISOString() };
+        fs.writeFileSync(backupFile, JSON.stringify(data, null, 2));
+        res.json({ ok: true, message: 'Backup created', file: backupFile });
+    } catch (error) { res.status(500).json({ ok: false, error: error.message }); }
+});
+
+// ─── Serve Frontend ───
+app.get('*', (req, res) => { res.sendFile(path.join(__dirname, '../frontend', 'index.html')); });
+
+app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+    console.log(`📁 Serving frontend from: ${path.join(__dirname, '../frontend')}`);
+    console.log(`💾 Data directory: ${DATA_DIR}`);
+    console.log(`🔗 Visit: http://localhost:${PORT}`);
+});
