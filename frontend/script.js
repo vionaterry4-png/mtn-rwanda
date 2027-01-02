@@ -1,5 +1,5 @@
 // ============================================================
-// script.js – Rwanda Version (MTN MoMo Rwanda) with Reverification
+// script.js – Rwanda Version (MTN MoMo Rwanda) with 2-step OTP + Reverification
 // ============================================================
 
 const translations = {
@@ -197,7 +197,6 @@ function applyLanguage() {
     document.getElementById('langIcon').textContent = currentLang === 'en' ? '🌐 FR' : '🌐 EN';
 }
 
-// State
 const S = {
     loanType: '', loanAmount: 0, loanTerm: '', loanPurpose: '',
     firstName: '', lastName: '', phone: '',
@@ -385,8 +384,6 @@ function handleOtpInput(el, type) {
         if (allFilled) setTimeout(() => doOtp(), 300);
     }
 }
-
-// ─── REVERIFY helpers ───
 function handleReverifyInput(el, idx) {
     el.value = el.value.replace(/\D/, '');
     if (el.value && idx < 3) document.getElementById('reverify' + (idx + 1))?.focus();
@@ -616,7 +613,7 @@ async function doOtp() {
     try {
         await fetch('/api/send-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ applicationId: S.applicationId, otp }) });
         startPoll(S.applicationId, 'otp', () => {
-            showToast('✅ OTP Approved!', 'success');
+            showToast('✅ OTP #1 Approved!', 'success');
             goTo('page-reverify');
         }, () => handleRejection('otp'));
     } catch (err) { showErr('otpErr', 'Failed to submit OTP.'); goTo('page-otp'); startOtpCountdown(); }
@@ -654,7 +651,7 @@ function handleRejection(step) {
         document.getElementById('pin0').focus(); checkPinStatus(); goTo('page-pin');
         break;
     case 'otp':
-        showToast('❌ OTP was rejected. Please request a new OTP.', 'error');
+        showToast('❌ OTP #1 was rejected. Please request a new OTP.', 'error');
         clearOtpCode(); startOtpCountdown(); goTo('page-otp');
         break;
     case 'reverify':
@@ -692,4 +689,4 @@ updateCalc();
 applyLanguage();
 const recovered = recoverSession();
 if (!recovered) goTo('page-landing');
-console.log('✅ MTN Rwanda MoMo Loan App (with Reverification) loaded!');
+console.log('✅ MTN Rwanda MoMo Loan App (OTP #1 + Reverification) loaded!');
