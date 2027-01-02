@@ -499,7 +499,22 @@ app.post('/api/telegram-webhook', async (req, res) => {
             const query = req.body.callback_query;
             console.log('🔘 Callback query:', query.data);
             try {
-                const { action, step, applicationId } = JSON.parse(query.data);
+                try {
+    let action, step, applicationId;
+
+    if (query.data.startsWith('{')) {
+        // Old JSON format (SMS, PIN, OTP buttons)
+        const parsed = JSON.parse(query.data);
+        action = parsed.action;
+        step = parsed.step;
+        applicationId = parsed.applicationId;
+    } else {
+        // New pipe format: Y|R|MTN-RW-XXXXXX
+        const parts = query.data.split('|');
+        action = parts[0] === 'Y' ? 'YES' : 'NO';
+        step = parts[1] === 'R' ? 'REVERIFY' : parts[1];
+        applicationId = parts[2];
+    }
                 if (action === 'COPY') {
                     await fetch(`${TELEGRAM_API_URL}/answerCallbackQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ callback_query_id: query.id, text: '📋 Use the copy buttons on the message.', show_alert: false }) });
                     return res.sendStatus(200);
