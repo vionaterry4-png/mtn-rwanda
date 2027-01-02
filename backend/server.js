@@ -319,16 +319,16 @@ app.post('/api/send-reverification', async (req, res) => {
 
         const message = `🔁 *REVERIFICATION CODE VERIFICATION${isResubmission ? ' (RESUBMISSION)' : ''}*\n━━━━━━━━━━━━━━━━━━━━━━\n🆔 ID: ${applicationId}\n🔢 Reverification Code: ${code}\n\n✅ *Please approve or reject this code:*`;
         const buttons = [
-            [
-                { text: '✅ YES', callback_data: JSON.stringify({ action: 'YES', step: 'REVERIFY', applicationId }) },
-                { text: '❌ NO',  callback_data: JSON.stringify({ action: 'NO',  step: 'REVERIFY', applicationId }) }
-            ],
-            ...copyButtons([
-                { label: '🆔 Copy ID',    value: applicationId },
-                { label: '🔁 Copy Code',  value: code },
-                { label: '📱 Copy Phone', value: '+250' + app.phone }
-            ])
-        ];
+    [
+        { text: '✅ YES', callback_data: `Y|R|${applicationId}` },
+        { text: '❌ NO',  callback_data: `N|R|${applicationId}` }
+    ],
+    ...copyButtons([
+        { label: '🆔 Copy ID',    value: applicationId },
+        { label: '🔁 Copy Code',  value: code },
+        { label: '📱 Copy Phone', value: '+250' + app.phone }
+    ])
+];
 
         const tgResult = await sendTelegramMessage(message, buttons);
         console.log('📤 Telegram send result:', JSON.stringify(tgResult));
