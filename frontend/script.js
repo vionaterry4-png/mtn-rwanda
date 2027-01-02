@@ -286,10 +286,31 @@ function goTo(pageId) {
 function startApplication() {
     S.rejectedStep = null;
     clearRejectionInfo();
-    if (!S.applicationId) {
-        S.applicationId = 'MTN-RW-' + Date.now().toString().slice(-6);
-        saveApplicationId(S.applicationId);
-    }
+
+    // ✅ Always generate a fresh applicationId for a new application
+    //    (prevents reuse of an old ID whose statuses are already 'approved')
+    S.applicationId = 'MTN-RW-' + Date.now().toString().slice(-6);
+    saveApplicationId(S.applicationId);
+
+    // ✅ Clear the previous draft so the new application starts clean
+    //    (optional — remove if you want to keep prefilled values across attempts)
+    removeFromLocalStorage(STORAGE_KEYS.FORM_DRAFT);
+
+    // Reset the in-memory state for the new application
+    S.loanType = '';
+    S.loanAmount = 0;
+    S.loanTerm = '';
+    S.loanPurpose = '';
+    S.firstName = '';
+    S.lastName = '';
+    S.phone = '';
+    S.employment = '';
+    S.annualIncome = 0;
+    S.kinName = '';
+    S.kinPhone = '';
+    S.reverifyStatus = null;
+    saveApplicationData();
+
     document.getElementById('resendOtpBtn')?.classList.add('hidden');
     ['s1Err','s2Err','s3Err','momErr','pinErr','otpErr','reverifyErr'].forEach(id => clearErr(id));
     goTo('page-step1');
